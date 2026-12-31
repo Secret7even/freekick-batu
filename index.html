@@ -332,8 +332,17 @@ $('bQ').onclick=qpage;
 
 /* ---------- Schuss ---------- */
 const kick=(x,y,B,T,p=.33)=>{const f=G.use;if(f){S.pow[f]--;save()}G.lean=lerp(G.lean||0,x,.5);shot={x,y,p,A:arcOf(p),B:cl(B,-420,420),T,w:Q.wind,t:0,t0:G.t,fire:f==='fire',rate:f==='slow'?.3:1};shot.j=judge(D,Q,shot,G.t);shot.k0=kpos(Q,G.t);tone(190,60,.13,.4);noise(.08,.4,900);if(shot.fire)noise(.5,.3,500);$('tip').hidden=true;$('pow').hidden=true};
-const TAUNT={save:['Hab ihn!','Zu lahm!','Danke schön!','Ha ha!'],wall:['Autsch!','Nicht mit uns!','Mein Bauch!','Hier kommt keiner durch!']};
-const lose=txt=>{if(G.kind!=='day')G.hearts--;if(G.kind==='lvl'&&!G.prac){runOf().h=Math.max(1,G.hearts);save()}G.run=0;G.bulls=0;pop(txt,cx,gy+62,'#fff',36);tone(300,90,.4,.14,'sawtooth');if(!calm)shake=.28;hud()};
+const TAUNT={
+ save:['Hab ihn! Der Nächste bitte.','War das ein Rückpass?','Den hält meine Oma auch.','Gähn. Kommt da noch was?','Danke fürs Aufwärmen!','Soll ich die Augen zumachen?','Ich hab nicht mal geschwitzt.','Zu lahm, mein Freund!','Schreib mir vorher, wohin.'],
+ wall:['Wir stehen hier. Seit Stunden.','Drumherum, nicht reindurch!','Hast du uns nicht gesehen?','Hier kommt keiner durch!','Mehr hast du nicht drauf?','Das hat nur gekitzelt.','Wir sind zu dritt nicht zu übersehen!','Bogen! Schon mal gehört?'],
+ out:['Das Tor steht da drüben!','Ruft jemand die Flugsicherung?','Der Ball ist jetzt beim Nachbarn.','Brauchst du ein größeres Tor?','Der landet morgen in Rio.','Wer holt den jetzt?','Zielwasser gibt es am Kiosk.'],
+ post:['Alu sagt nein!','Der Pfosten hat mehr Talent.','Knapp daneben ist auch vorbei.','Pling! Schönes Geräusch, kein Tor.','Der Pfosten will ein Autogramm.'],
+ miss:['Die Scheibe ist das Runde!','Augen auf beim Fußballspielen!','Mein Hund trifft besser.','War das Absicht?','Rot-weiß, rund, kaum zu übersehen.','Netter Versuch. Nicht gut, aber nett.','Die Scheibe hat Angst. Vor Langeweile.','Übst du noch oder spielst du schon?'],
+ bird:['Der Drachen hat dir nichts getan!','He, meine Schnur!','Falscher Sport, mein Freund!'],
+ bomb:['Das zahlst du!','Mama! Schon wieder die Scheibe!','Der Glaser freut sich.'],
+ time:['Eingeschlafen?','Wir haben auch noch was vor!','Schießen, nicht träumen!','Brauchst du eine Einladung?']};
+let lastT='';const taunt=k=>{const a=TAUNT[k].filter(t=>t!==lastT);return lastT=pick(k==='wall'&&Q.wall.length!==3?a.filter(t=>!t.includes('zu dritt')):a)};
+const lose=(txt,k)=>{if(shot){k=k||shot.j.r;if(TAUNT[k])say={w:k==='wall',t:taunt(k)};after=1.4}if(G.kind!=='day')G.hearts--;if(G.kind==='lvl'&&!G.prac){runOf().h=Math.max(1,G.hearts);save()}G.run=0;G.bulls=0;pop(txt,cx,gy+62,'#fff',36);tone(300,90,.4,.14,'sawtooth');if(!calm)shake=.28;hud()};
 const land=()=>{const j=shot.j,f=fly(shot,j.end),p=P(f[0],f[1],j.end);shot.done=true;shot.px=p[0];shot.py=p[1];shot.s=p[2];after=.95;if(G.kind==='day')G.log.push(j.r==='hit'?1:0);
  if(j.r==='hit'){G.hits++;G.run++;S.st.goals++;rip=1;cheer=1;const gain=(100+Math.min(G.run-1,10)*10)*(j.bull?2:1);G.pts+=gain;if(!calm)punch=j.bull?1:.45;shot.vx=0;shot.vy=0;
   if(j.bull){G.bulls++;S.st.bulls++}else G.bulls=0;const[tx,ty]=tpos(D,Q,shot.t0+shot.T*shot.rate),q=P(tx,ty,1);
@@ -344,16 +353,16 @@ const land=()=>{const j=shot.j,f=fly(shot,j.end),p=P(f[0],f[1],j.end);shot.done=
   const st5=G.run%5===0?5:0,c=1+(j.bull?2:0)+(j.coin?2:0)+sp.length+st5;S.coins+=c;pop('+'+c+(c>1?' Münzen':' Münze')+(st5?' (Serie '+G.run+')':''),cx,gy+82,'#f6b52c',26);if(j.coin||st5)tone(990,1480,.16,.12,'sine',.12);
   pop([...sp,kmh+' km/h'].join(' · '),cx,gy+114,'#fff',sp.length>1?22:25);if(G.kind==='lvl'&&G.hits>=D.need)after=1.35;
   const k=Math.pow(1.0595,Math.min(G.run-1,10));tone(520*k,780*k,.12,.14,'triangle');tone(780*k,1040*k,.2,.14,'triangle',.1);if(j.bull)tone(1560*k,2080*k,.3,.1,'triangle',.2);noise(.9,.22,1000);hud()}
- else if(j.r==='wall'){shot.vx=(Math.random()-.5)*160;shot.vy=-170;tone(160,420,.18,.25,'sine');say={w:1,t:pick(TAUNT.wall)};lose('Mauer!')}
+ else if(j.r==='wall'){shot.vx=(Math.random()-.5)*160;shot.vy=-170;tone(160,420,.18,.25,'sine');lose('Mauer!')}
  else if(j.r==='bird'){S.st.birds++;burst(p[0],p[1],['#d8432b','#f6b52c','#14868a'],26,170);shot.vx=40;shot.vy=-60;tone(900,500,.09,.2,'square');tone(800,400,.12,.2,'square',.11);lose('Drachen erwischt!')}
  else if(j.r==='bomb'){S.st.bombs++;burst(p[0],p[1],['#d8eff2','#7fb4c2','#ffffff'],60,300);shot.gone=1;noise(.35,.7,4200);tone(2400,1500,.25,.12,'triangle');pop('KLIRR!',cx,gy-150,'#f6b52c',54,'#1d1512');lose('Das war ein Fenster')}
- else if(j.r==='save'){shot.vx=(shot.x>shot.k0?1:-1)*50;shot.vy=-90;say={t:pick(TAUNT.save)};const far=Math.abs(shot.x+shot.w-shot.k0);if(far<62){shot.held=1;shot.vx=shot.vy=0;lose('Gefangen!')}else{burst(p[0],p[1],['#fff','#e8dcc4'],10,120);lose(far>150?'Glanzparade!':'Gehalten!')}}
+ else if(j.r==='save'){shot.vx=(shot.x>shot.k0?1:-1)*50;shot.vy=-90;const far=Math.abs(shot.x+shot.w-shot.k0);if(far<62){shot.held=1;shot.vx=shot.vy=0;lose('Gefangen!')}else{burst(p[0],p[1],['#fff','#e8dcc4'],10,120);lose(far>150?'Glanzparade!':'Gehalten!')}}
  else if(j.r==='post'){shot.vx=-Math.sign(shot.x)*90;shot.vy=-120;tone(620,600,.4,.2,'triangle');lose('Pfosten!')}
  else if(j.r==='out'){shot.vx=shot.x*.15;shot.vy=-40;shot.far=1;lose(shot.y>GH?'Ab in die Wolken!':'Daneben!')}
  else{rip=1;shot.vx=shot.vy=0;lose('Scheibe verfehlt!')}check()};
 const finish=win=>{G.mode='res';const L=G.L,k=G.kind;if(win&&k==='lvl'){ev('level');if(G.hearts>=3)ev('star3')}tryB=tryT=null;let st=0,ti,tx,nx,rec=false;
  if(k==='lvl'){G.lost=!win;const old=S.pts[L]||0,lp=G.pts-(G.base||0);rec=win&&lp>old;if(!G.prac)S.lauf=win&&L<LMAX?{L:L+1,pts:G.pts,h:3}:{L:1,pts:0,h:3};if(win){if(rec)S.pts[L]=lp;st=Math.min(3,G.hearts);const o=S.stars[L]||0;if(st>o){S.coins+=st-o;S.stars[L]=st;if(!o&&D.boss)for(const p of POW)S.pow[p[0]]++;if(!o&&D.night)S.coins+=10}}
-  ti=win?L===LMAX?'Pokal gewonnen!':D.boss?bossOf(L).n+' besiegt!':D.night?'Albtraum überlebt!':'Bravo, Batu! Level '+L+' geschafft':pick(['Knapp vorbei!','Das war fies!','Fast!']);
+  ti=win?L===LMAX?'Pokal gewonnen!':D.boss?bossOf(L).n+' besiegt!':D.night?'Albtraum überlebt!':'Bravo, Batu! Level '+L+' geschafft':pick(['Schon müde?','War das alles?','Ab auf die Ersatzbank!','Das üben wir nochmal!','Der Platzwart lacht noch.','Morgen vielleicht?']);
   tx=win?L===LMAX?`Alle ${LMAX} Level geschafft! Du hast ${totalStars()} von ${LMAX*3} Sternen.`:D.boss?'Von jedem Extra gibt es beim ersten Sieg eins dazu. '+(L%100===0&&L<LMAX?'Kapitel '+(L/100+1)+' freigeschaltet: '+PLACES[L/100%5]+'.':'Weiter geht es: '+STAGES[Math.floor(L/10)%10].n+'.'):rec&&old?'Neuer Rekord! Vorher '+num(old)+'.':rec?'Dein erster Rekord in diesem Level.':'Dein Rekord: '+num(old)+'.':D.need-G.hits===1?'Nur noch ein Treffer hat gefehlt!':`${G.hits} von ${D.need} Treffern.`;nx=win?L===LMAX?'Alle Level':'Nächstes Level':G.prac?'Nochmal!':'Von vorne anfangen'}
  else{const d=today(),f=S.day.d!==d,old=f?0:S.day.best;rec=G.pts>old;S.day={d,best:Math.max(old,G.pts)};if(f)S.coins+=25;ti='Tagesschuss';tx=`${G.hits} von 10 getroffen. ${f?'25 Münzen für dich! ':'Heute am besten: '+num(S.day.best)+'. '}Morgen warten neue Schüsse.`;nx='Verbessern'}
  check();if(win||rec){burst(cx,gy-60,['#d8432b','#f6b52c','#14868a','#fff'],70,320);[523,659,784,1046].forEach((f,i)=>tone(f,f,.25,.13,'triangle',i*.11))}
@@ -594,6 +603,7 @@ const draw=()=>{X.setTransform(1,0,0,1,0,0);X.drawImage(bg,0,0);if(fade>0&&oldBg
  if(play){striker();hintPath();wind()}
  if(play&&(!shot||(inF&&!past)))drawBall();
  if(swipe&&swipe.p.length>1){X.lineCap=X.lineJoin='round';for(const[c,w]of[['#ffd36a50',16],['#ffd36a',5]]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();swipe.p.forEach(p=>X.lineTo(p.x,p.y));X.stroke()}}
+ if(say&&!say.w&&!D.keep&&play)bubble(cx+(Q.x>0?-80:80),gy-88*GS/.4,say.t); // ein Fan ruft rein
  weather();
  for(const p of parts){const q=1-p.t/p.l;X.save();X.translate(p.x,p.y);if(p.k===0){const z=p.z*(1.5+p.t*5),g=X.createRadialGradient(0,0,0,0,0,z);g.addColorStop(0,p.c+'90');g.addColorStop(1,p.c+'00');X.globalAlpha=Math.max(0,q);X.fillStyle=g;X.fillRect(-z,-z,z*2,z*2)}else if(p.k===3){X.globalAlpha=Math.min(1,Math.max(0,q)*3);X.beginPath();X.ellipse(0,0,p.z*.62*(.25+.75*Math.abs(Math.cos(p.a+p.t*9))),p.z*.62,0,0,TAU);X.fillStyle=p.c;X.fill();X.strokeStyle='#8f5d0c';X.lineWidth=1;X.stroke()}else{X.globalAlpha=Math.min(1,Math.max(0,q)*3);X.rotate(p.a+p.t*6);X.fillStyle=p.c;X.fillRect(-p.z/2,-p.z/4,p.z,p.z*.5)}X.restore()}
  for(const p of pops){const k=calm?1:Math.min(1,.7+p.t*3);X.save();X.globalAlpha=cl((1.1-p.t)*5,0,1);X.translate(p.x,p.y-p.t*10);X.font=p.z+'px '+DF;X.textAlign='center';X.textBaseline='middle';const w=X.measureText(p.txt).width,fit=Math.min(1,(W-(p.star?90:28))/w);X.scale(k*fit,k*fit);if(p.star){X.rotate(-.045);brush(w/2+12,p.z*.72,p.star)}else{X.shadowColor='#000c';X.shadowBlur=12*dpr}X.fillStyle='#1d1512b0';X.fillText(p.txt,2,3);X.shadowBlur=0;X.fillStyle=p.col;X.fillText(p.txt,0,0);X.restore()}
@@ -604,7 +614,7 @@ const step=dt=>{if(paused)return;if(!calm&&G.mode==='play'&&G.kind==='lvl'&&shot
  if(shot){if(!shot.done){shot.t=Math.min(shot.t+dt,shot.T*shot.j.end);if(shot.t>=shot.T*shot.j.end-1e-6)land()}
   else{shot.t+=dt;if(shot.held)shot.vy=-400*dt;shot.px+=shot.vx*dt;shot.py+=shot.vy*dt;shot.vy+=400*dt;const w=shot.j.r==='wall',fl=(w?P(0,0,WT)[1]:gy)-24*shot.s;if(shot.far)shot.s*=1-dt*.8;if(shot.py>fl){shot.py=fl;shot.vy*=-.52;shot.vx*=.72}
    if((after-=dt)<=0){if(G.kind==='day'?G.log.length>=10:G.hits>=D.need)finish(true);else if(G.hearts<=0)finish(false);else{G.n++;ready()}}}}
- else if(D.time){const l=1-(G.t-readyT)/D.time;$('timer').firstElementChild.style.transform=`scaleX(${cl(l,0,1)})`;if(l<=0){swipe=null;shot={x:0,y:0,B:0,T:1,w:0,t:0,t0:G.t,rate:1,k0:kpos(Q,G.t),done:true,j:{r:'wall',end:0},px:cx,py:by,s:1,vx:0,vy:0};after=.95;if(G.kind==='day')G.log.push(0);lose('Zeit abgelaufen!')}}};
+ else if(D.time){const l=1-(G.t-readyT)/D.time;$('timer').firstElementChild.style.transform=`scaleX(${cl(l,0,1)})`;if(l<=0){swipe=null;shot={x:0,y:0,B:0,T:1,w:0,t:0,t0:G.t,rate:1,k0:kpos(Q,G.t),done:true,j:{r:'wall',end:0},px:cx,py:by,s:1,vx:0,vy:0};after=.95;if(G.kind==='day')G.log.push(0);lose('Zeit abgelaufen!','time')}}};
 let last=0;const loop=n=>{const dt=Math.min(.04,(n-last)/1000||0);last=n;if(W&&!['map','shop','team','ach','quests','hs'].includes(G.mode)){step(dt);draw()}else if(!W)resize();requestAnimationFrame(loop)};
 const boot=d=>{resize();if(d&&d.play)begin({},d.play);else{home();if(S.team==null)team()}/*TEST*/requestAnimationFrame(loop)};
 window.claude?.hot?.snapshot?.(()=>({play:G.mode==='play'?{L:G.L,hits:G.hits,hearts:Math.max(1,G.hearts),n:G.n,pts:G.pts,run:G.run,kind:G.kind||'lvl',seed:G.seed||0,log:G.log||[],rev:G.rev,prac:G.prac,base:G.base}:null}));
