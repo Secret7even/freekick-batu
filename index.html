@@ -153,7 +153,7 @@ svg{display:block}
  
 </div></section>
 
-<section class="scr page" id="hs" hidden><div class="in"><div class="bar"><button class="ico" data-home aria-label="Zurück"><svg width="22" height="22" fill="none" stroke="#1d1512" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-7 7 7 7"/></svg></button><h2>Top 10</h2></div><p class="note" id="hsn">Deine besten Läufe. Die Liste liegt nur auf diesem Gerät.</p><div id="hl"></div></div></section>
+<section class="scr page" id="hs" hidden><div class="in"><div class="bar"><button class="ico" data-home aria-label="Zurück"><svg width="22" height="22" fill="none" stroke="#1d1512" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l-7 7 7 7"/></svg></button><h2>Top 10</h2></div><p class="note" id="hsn">Rangliste wird geladen.</p><div id="hl"></div></div></section>
 
 <section class="scr panel" id="pause" hidden><div class="card"><h2>Pause</h2><button class="go" id="bRes">Weiterspielen</button><button id="bRe">Neu starten</button><button id="bSnd"></button><button data-home>Zum Start</button></div></section>
 
@@ -625,7 +625,7 @@ const watch=()=>{DB.collection('scores').orderBy('p','desc').limit(10).onSnapsho
  rows.forEach((x,i)=>{const row=document.createElement('div'),a=document.createElement('b'),n=document.createElement('span'),m=document.createElement('em'),l=document.createElement('small');row.className='row';a.textContent=(i+1)+'.';n.textContent=String(x.n);l.textContent=String(x.l);n.append(l);m.textContent=num(+x.p||0);row.append(a,n,m);hl.append(row)})})};
 /* Rangliste: ohne Eintrag hier nur auf diesem Gerät, mit Supabase-Projekt weltweit (Tabelle siehe rangliste.sql).
    Hier gehört nur der öffentliche Schlüssel hin ("publishable" oder "anon"), niemals der geheime. */
-const ONLINE={url:'',key:''},HKEY='kick100hs';
+const ONLINE={url:'https://sblpjregzgddheprkiie.supabase.co',key:'sb_publishable_NgOP_y6bI4Ui4r2FLpZD0w_MGITQC8_'},HKEY='kick100hs';
 const localDB=()=>{let cb=null;const read=()=>{try{return JSON.parse(localStorage.getItem(HKEY)||'[]')}catch(e){return[]}},emit=()=>cb&&cb({docs:read().map(d=>({data:()=>d}))}),
  q={orderBy:()=>q,limit:()=>q,onSnapshot:f=>{cb=f;emit()}};return{refresh:()=>{},collection:()=>q,doc:()=>({set:async d=>{const a=read();a.push(d);a.sort((x,y)=>y.p-x.p);localStorage.setItem(HKEY,JSON.stringify(a.slice(0,10)));emit()}})}};
 const onlineDB=()=>{let cb=null;const H={apikey:ONLINE.key,'Content-Type':'application/json'},U=ONLINE.url+'/rest/v1/scores',note=t=>$('hsn').textContent=t,
